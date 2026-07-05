@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  VICIOUS AETHER — Native Engine & Local Vault v1.0.0            ║
+  ║  Part of the Vicious Series Logic Suite                         ║
+  ║  Vicious Aether · Vicious Spark · Vicious Script                ║
+  ║                                                                  ║
+  ║  Copyright (c) 2026 Vicious Series — Logic Suite                ║
+  ║  Licensed under the MIT License — see LICENSE.txt               ║
+  ║                                                                  ║
+  ║  SECURITY: Local sync uses token-based auth only.               ║
+  ║  Hardware bridge writes are sandboxed to app directory.         ║
+  ║  See SECURITY.md and PERMISSIONS.md for full details.           ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ═══ SEO / PWA META ═══════════════════════════════════════════ -->
+    <title>Vicious Aether — Native Engine & Local Vault</title>
+    <meta name="description" content="Vicious Aether — native engine and local vault with hardware bridge and atomic sync. Part of the Vicious Series Logic Suite.">
+    <meta name="author" content="Vicious Series Logic Suite">
+    <meta name="application-name" content="Vicious Aether">
+    <meta name="version" content="1.0.0">
+    <meta name="theme-color" content="#080b0f">
+
+    <!-- ═══ OPEN GRAPH ════════════════════════════════════════════════ -->
+    <meta property="og:title" content="Vicious Aether — Native Engine & Local Vault">
+    <meta property="og:description" content="Hardware Bridge · Atomic Sync · Local Vault · Part of the Vicious Series">
+    <meta property="og:type" content="website">
+
+    <!-- ═══ CONTENT SECURITY POLICY ══════════════════════════════════ -->
+    <meta http-equiv="Content-Security-Policy"
+          content="
+            default-src 'self';
+            script-src 'self' 'unsafe-inline';
+            style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+            font-src https://fonts.gstatic.com data:;
+            img-src 'self' data:;
+            connect-src 'self';
+            object-src 'none';
+            base-uri 'self';
+            form-action 'none';
+          ">
+
+    <!-- ═══ ADDITIONAL SECURITY HEADERS ══════════════════════════════ -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="no-referrer">
+    <meta http-equiv="Permissions-Policy"
+          content="geolocation=(), camera=(), microphone=(), payment=(), usb=(), bluetooth=(), interest-cohort=()">
+
+    <!-- ═══ FONT PRECONNECT ═══════════════════════════════════════════ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- ═══ FONTS ═════════════════════════════════════════════════════
+         Share Tech Mono: OFL 1.1 — fonts.google.com
+         Rajdhani:        OFL 1.1 — fonts.google.com
+    ═════════════════════════════════════════════════════════════════ -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap"
+          rel="stylesheet"
+          media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    </noscript>
+
+    <style>
+        /* ═══════════════════════════════════════════════════════════
+           VICIOUS AETHER — Stylesheet v1.0.0
+           © 2026 Vicious Series Logic Suite — MIT License
+        ═══════════════════════════════════════════════════════════ */
+
+        :root {
+            /* Base surfaces */
+            --bg-void:           #080b0f;
+            --bg-surface:        #0d1117;
+            --bg-panel:          #111820;
+            --bg-raised:         #151e29;
+
+            /* Aether accent — electric cyan/teal (distinct from Script's red & Spark's amber) */
+            --aether-core:       #00c8e8;
+            --aether-dim:        #004d5a;
+            --aether-glow:       rgba(0, 200, 232, 0.18);
+            --aether-glow-soft:  rgba(0, 200, 232, 0.07);
+
+            --accent-wire:       #00e8ff;
+            --accent-trace:      #80f0ff;
+
+            --text-primary:      #dce8f0;
+            --text-secondary:    #7a92a8;
+            --text-dim:          #3d5060;
+
+            --status-green:      #00e87a;
+            --status-amber:      #ff8c00;
+            --status-red:        #ff2244;
+            --status-cyan:       #00c8e8;
+
+            --border-main:       rgba(0, 200, 232, 0.22);
+            --border-subtle:     rgba(255, 255, 255, 0.05);
+
+            /* Typography — offline fallback stacks */
+            --mono:    'Share Tech Mono', 'Consolas', 'Courier New', 'Lucida Console', monospace;
+            --display: 'Rajdhani', 'Arial Narrow', 'Franklin Gothic Medium', Arial, sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,200,232,0.06) 0%, transparent 70%),
+                repeating-linear-gradient(0deg, transparent 39px, rgba(255,255,255,0.012) 39px, rgba(255,255,255,0.012) 40px),
+                repeating-linear-gradient(90deg, transparent 39px, rgba(255,255,255,0.012) 39px, rgba(255,255,255,0.012) 40px);
+            color: var(--text-primary);
+            font-family: var(--display);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Scanline overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px, transparent 2px,
+                rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px
+            );
+            z-index: 9999;
+        }
+
+        /* ── APP SHELL ─────────────────────────────────────────── */
+        .app-container {
+            width: min(95vw, 1280px);
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── HEADER ────────────────────────────────────────────── */
+        .header {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-main);
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            bottom: -1px; left: 0;
+            width: 60%; height: 1px;
+            background: linear-gradient(to right, var(--aether-core), transparent);
+        }
+
+        .brand-block {
+            display: flex;
+            flex-direction: column;
+            padding: 1rem 1.5rem 0.75rem;
+            gap: 0.1rem;
+        }
+        .brand-series {
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.3em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+        .brand-title {
+            display: flex;
+            align-items: baseline;
+            gap: 0.4rem;
+            line-height: 1;
+        }
+        .brand-vicious {
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            color: var(--aether-core);
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 20px var(--aether-glow), 0 0 40px rgba(0,200,232,0.1);
+        }
+        .brand-name {
+            font-family: var(--display);
+            font-weight: 600;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+        }
+        .brand-tagline {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.12em;
+        }
+
+        /* Series nav */
+        .series-nav {
+            display: flex;
+            align-items: flex-end;
+            gap: 1px;
+            padding: 0 1.5rem 0 0;
+        }
+        .series-pill {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.15em;
+            padding: 0.3rem 0.7rem;
+            border-top: 2px solid transparent;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            position: relative;
+            top: 1px;
+            transition: color 0.2s;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .series-pill:hover:not(.active) {
+            color: var(--text-main);
+        }
+        .series-pill.active {
+            color: var(--aether-core);
+            border-top-color: var(--aether-core);
+            background: linear-gradient(to bottom, var(--aether-glow-soft), transparent);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            gap: 4px;
+            border-left: 1px solid var(--border-subtle);
+        }
+        .header-controls button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.4rem 0.5rem;
+            border-radius: 4px;
+            transition: color 0.15s, background 0.15s;
+            line-height: 1;
+        }
+        .header-controls button:hover {
+            color: var(--aether-core);
+            background: var(--aether-glow);
+        }
+        .header-controls button:focus-visible {
+            outline: 1px solid var(--aether-core);
+            outline-offset: 2px;
+        }
+
+        /* ── STATUS BAR ────────────────────────────────────────── */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.35rem 1.5rem;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+        .dot {
+            display: inline-block;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--text-dim);
+            margin-right: 0.4rem;
+            vertical-align: middle;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+        .dot.active  { background: var(--status-green);  box-shadow: 0 0 6px var(--status-green); }
+        .dot.syncing { background: var(--status-cyan);   box-shadow: 0 0 6px var(--status-cyan); }
+        .dot.error   { background: var(--status-red);    box-shadow: 0 0 6px var(--status-red); }
+        .dot.warn    { background: var(--status-amber); }
+        #statusText  { color: var(--text-secondary); }
+
+        /* ── WORKSPACE ─────────────────────────────────────────── */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            flex: 1;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-subtle);
+            min-height: 0;
+        }
+        .pane {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-panel);
+            min-height: 0;
+        }
+        .pane:first-child { border-right: 1px solid var(--border-main); }
+
+        .pane-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 1rem;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+        .pane-title {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .pane-badge {
+            font-family: var(--mono);
+            font-size: 0.55rem;
+            letter-spacing: 0.1em;
+            padding: 0.15rem 0.5rem;
+            border: 1px solid var(--border-main);
+            border-radius: 2px;
+            color: var(--aether-core);
+            text-transform: uppercase;
+        }
+        .pane-body {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            min-height: 0;
+        }
+
+        /* ── LEFT PANE: PROJECT MANAGER ────────────────────────── */
+        .project-manager {
+            padding: 1rem 1.25rem;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-user-select: text;
+            user-select: text;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .section-label {
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .field-label {
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .field-input {
+            background: var(--bg-raised);
+            border: 1px solid var(--border-subtle);
+            border-radius: 2px;
+            color: var(--text-primary);
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            padding: 0.5rem 0.75rem;
+            width: 100%;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            outline: none;
+        }
+        .field-input:focus {
+            border-color: var(--aether-core);
+            box-shadow: 0 0 0 2px var(--aether-glow);
+        }
+        .field-input::placeholder { color: var(--text-dim); }
+        .field-input[type="password"] { letter-spacing: 0.1em; }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        /* Code preview area */
+        .code-preview {
+            background: var(--bg-raised);
+            border: 1px solid var(--border-subtle);
+            border-radius: 2px;
+            padding: 0.75rem 1rem;
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            min-height: 80px;
+            max-height: 120px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            caret-color: var(--aether-core);
+        }
+
+        /* ── RIGHT PANE: VAULT INSPECTOR ───────────────────────── */
+        #vaultInspector {
+            width: 100%; height: 100%;
+            overflow-y: auto;
+            padding: 1rem 1.25rem;
+            font-family: var(--mono);
+            font-size: 0.85rem;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .empty-text {
+            color: var(--text-dim);
+            font-style: italic;
+            font-size: 0.75rem;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        /* ── ACTION BAR ────────────────────────────────────────── */
+        .action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 1.2rem;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        #benchmarkInfo {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            flex: 1;
+        }
+        .action-hint {
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            color: var(--text-dim);
+        }
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* ── BUTTONS ───────────────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: none;
+            padding: 0.55rem 1.1rem;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: 0.88rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: background 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn:focus-visible { outline: 2px solid var(--accent-trace); outline-offset: 3px; }
+
+        .btn-primary {
+            background: var(--aether-core);
+            color: var(--bg-void);
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+            box-shadow: 0 0 20px var(--aether-glow);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-wire);
+            box-shadow: 0 0 30px rgba(0,200,232,0.5);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+        .btn-ghost:hover:not(:disabled) {
+            border-color: var(--aether-core);
+            color: var(--aether-core);
+            background: var(--aether-glow-soft);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--status-red);
+            border: 1px solid rgba(255,34,68,0.3);
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(255,34,68,0.1);
+            border-color: var(--status-red);
+        }
+
+        /* ── FLOATING LOG TERMINAL ─────────────────────────────── */
+        .floating-terminal {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 200px;
+            background: rgba(8,11,15,0.97);
+            border-top: 1px solid var(--border-main);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            cursor: grab;
+            transform: translate(0, 0);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .drag-handle {
+            height: 28px;
+            background: var(--bg-surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            cursor: grab;
+        }
+        .drag-handle-left { display: flex; align-items: center; gap: 0.6rem; }
+        .drag-dots { display: flex; gap: 4px; }
+        .drag-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .drag-dot:nth-child(1) { background: var(--status-red); }
+        .drag-dot:nth-child(2) { background: var(--status-amber); }
+        .drag-dot:nth-child(3) { background: var(--status-green); }
+        .drag-title {
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+        .drag-indicator { width: 30px; height: 3px; background: var(--text-dim); border-radius: 2px; }
+        .terminal-log-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.6rem 1rem;
+            font-family: var(--mono);
+        }
+        .log-line {
+            font-size: 0.75rem;
+            line-height: 1.6;
+            margin: 0;
+            color: var(--status-green);
+            word-break: break-word;
+        }
+        .prompt { color: #004d28; }
+
+        /* ── VAULT INSPECTOR NODES ─────────────────────────────── */
+        .vault-node { margin-left: 10px; margin-top: 2px; }
+        .vault-node-label {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .vault-node-key   { color: var(--accent-trace); }
+        .vault-node-value { color: #ce9178; }
+        .vault-node-children {
+            border-left: 1px solid var(--border-main);
+            margin-left: 5px;
+            padding-left: 10px;
+        }
+        .vault-node-toggle {
+            margin-right: 5px;
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            display: inline-block;
+            width: 14px;
+            text-align: center;
+        }
+
+        /* ── SYNC STATUS CHIPS ─────────────────────────────────── */
+        .sync-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.1em;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2px;
+            border: 1px solid;
+            text-transform: uppercase;
+        }
+        .chip-idle    { border-color: var(--text-dim);       color: var(--text-dim); }
+        .chip-syncing { border-color: var(--aether-core);    color: var(--aether-core); }
+        .chip-success { border-color: var(--status-green);   color: var(--status-green); }
+        .chip-error   { border-color: var(--status-red);     color: var(--status-red); }
+        .chip-saving  { border-color: var(--status-amber);   color: var(--status-amber); }
+
+        /* ── SCROLLBARS ────────────────────────────────────────── */
+        ::-webkit-scrollbar       { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-main); border-radius: 2px; }
+        * { scrollbar-width: thin; scrollbar-color: var(--border-main) transparent; }
+
+        /* ── RESPONSIVE ────────────────────────────────────────── */
+        @media (max-width: 768px) {
+            .workspace { grid-template-columns: 1fr; }
+            .pane:first-child { border-right: none; border-bottom: 1px solid var(--border-main); max-height: 45vh; }
+            .series-nav { display: none; }
+            .floating-terminal { height: 160px; }
+            .action-hint { display: none; }
+            .field-row { grid-template-columns: 1fr; }
+        }
+
+        /* ── ACCESSIBILITY: reduce motion ──────────────────────── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" role="application" aria-label="Vicious Aether — Native Engine & Local Vault">
+
+    <!-- HEADER -->
+    <header class="header" role="banner">
+        <div class="brand-block">
+            <div class="brand-series">// Vicious Series — Logic Suite</div>
+            <div class="brand-title" aria-label="Vicious Aether">
+                <span class="brand-vicious">VICIOUS</span>
+                <span class="brand-name">AETHER</span>
+            </div>
+            <div class="brand-tagline">Native Engine v1.0.0 · Sync · Bridge · Vault</div>
+        </div>
+
+        <nav class="series-nav" aria-label="Vicious Series tools">
+            <div class="series-pill active" aria-current="page" aria-label="Vicious Aether — current tool">Æther</div>
+            <a class="series-pill" href="#" onclick="parent.postMessage({switchTab:'spark'}, '*'); return false;" aria-label="Vicious Spark — companion tool">Spark</a>
+            <a class="series-pill" href="#" onclick="parent.postMessage({switchTab:'script'}, '*'); return false;" aria-label="Vicious Script — companion tool">Script</a>
+        </nav>
+
+        <div class="header-controls" role="toolbar" aria-label="Aether controls">
+            <button id="clearLogsBtn"    title="Clear terminal logs (Ctrl+L)" aria-label="Clear logs">🗑️</button>
+            <button id="resetVaultBtn"   title="Reset vault inspector"         aria-label="Reset vault">🧹</button>
+            <button id="saveConfigBtn"   title="Save config to localStorage"   aria-label="Save config">💾</button>
+            <button id="loadConfigBtn"   title="Load config from localStorage" aria-label="Load config">📂</button>
+        </div>
+    </header>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar" role="status" aria-live="polite" aria-atomic="true">
+        <span><span class="dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Idle — ready</span></span>
+        <span aria-hidden="true">VICIOUS/AETHER/VAULT</span>
+        <span id="clockDisplay" aria-label="Current time"></span>
+        <span id="syncChip" class="sync-chip chip-idle" aria-label="Sync status">● OFFLINE</span>
+    </div>
+
+    <!-- WORKSPACE -->
+    <main class="workspace" role="main">
+
+        <!-- LEFT: Project Manager / Config -->
+        <section class="pane" aria-label="Project configuration">
+            <div class="pane-header">
+                <span class="pane-title">// Project Config</span>
+                <span class="pane-badge">Local Vault · FS</span>
+            </div>
+            <div class="pane-body">
+                <div class="project-manager">
+
+                    <!-- Project Identity -->
+                    <div>
+                        <div class="section-label">Project Identity</div>
+                        <div class="field-group">
+                            <div class="field-row">
+                                <div class="field-group">
+                                    <label class="field-label" for="projectId">Project ID</label>
+                                    <input class="field-input" id="projectId" type="text"
+                                           placeholder="vicious-aether-default"
+                                           value="vicious-aether-default"
+                                           autocomplete="off" spellcheck="false">
+                                </div>
+                                <div class="field-group">
+                                    <label class="field-label" for="projectVersion">Version</label>
+                                    <input class="field-input" id="projectVersion" type="text"
+                                           placeholder="1.0.0" value="1.0.0"
+                                           autocomplete="off" spellcheck="false">
+                                </div>
+                            </div>
+                            <label class="field-label" for="projectName">Project Name</label>
+                            <input class="field-input" id="projectName" type="text"
+                                   placeholder="My Vicious Project"
+                                   autocomplete="off" spellcheck="false">
+                        </div>
+                    </div>
+
+                    <!-- Local Vault -->
+                    <div>
+                        <div class="section-label">Local Vault — Storage</div>
+                        <div class="field-group">
+                            <p class="empty-text">Projects are cached and synced entirely in this browser's
+                                localStorage. No cloud credentials required.</p>
+                        </div>
+                    </div>
+
+                    <!-- Hardware Bridge -->
+                    <div>
+                        <div class="section-label">Hardware Bridge — Export</div>
+                        <div class="field-group">
+                            <label class="field-label" for="exportFilename">Export Filename</label>
+                            <input class="field-input" id="exportFilename" type="text"
+                                   placeholder="vicious_aether_export.js"
+                                   value="vicious_aether_export.js"
+                                   autocomplete="off" spellcheck="false">
+                            <label class="field-label" for="contentPreview">Content Preview (editable)</label>
+                            <div class="code-preview" id="contentPreview"
+                                 contenteditable="true"
+                                 spellcheck="false"
+                                 role="textbox" aria-multiline="true"
+                                 aria-label="Project content preview">// Vicious Aether — Native Engine &amp; Local Vault
+// Part of the Vicious Series Logic Suite
+// Namespace: ViciousSuite_Aether
+
+console.log('Vicious Aether engine online.');</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: Vault Inspector -->
+        <section class="pane" aria-label="Vault inspector">
+            <div class="pane-header">
+                <span class="pane-title">// Vault Inspector</span>
+                <span class="pane-badge">JSON</span>
+            </div>
+            <div class="pane-body">
+                <div id="vaultInspector" role="region" aria-label="Vault response data" aria-live="polite">
+                    <p class="empty-text">⬡ Awaiting sync or load operation…</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ACTION BAR -->
+    <div class="action-bar" role="toolbar" aria-label="Aether actions">
+        <div id="benchmarkInfo" aria-live="polite" aria-label="Operation timing"></div>
+        <span class="action-hint" aria-hidden="true">Ctrl+S save · Ctrl+Shift+S sync · Ctrl+E export</span>
+        <div class="btn-group">
+            <button class="btn btn-ghost" id="loadBtn" aria-label="Load project from cache or cloud">
+                <span aria-hidden="true">📥</span> Load
+            </button>
+            <button class="btn btn-ghost" id="saveLocalBtn" aria-label="Save project locally">
+                <span aria-hidden="true">💾</span> Save Local
+            </button>
+            <button class="btn btn-ghost" id="exportBtn" aria-label="Export via hardware bridge (Ctrl+E)">
+                <span aria-hidden="true">📦</span> Export
+            </button>
+            <button class="btn btn-primary" id="syncBtn" aria-label="Atomic sync to local vault (Ctrl+Shift+S)">
+                <span aria-hidden="true">⚡</span> SYNC VAULT
+            </button>
+        </div>
+    </div>
+
+    <!-- FLOATING TERMINAL -->
+    <div id="floatingTerminal"
+         class="floating-terminal"
+         role="log"
+         aria-label="Aether operation log"
+         aria-live="polite">
+        <div class="drag-handle" role="toolbar" aria-label="Terminal drag handle">
+            <div class="drag-handle-left">
+                <div class="drag-dots" aria-hidden="true">
+                    <div class="drag-dot"></div>
+                    <div class="drag-dot"></div>
+                    <div class="drag-dot"></div>
+                </div>
+                <span class="drag-title">Aether Operation Log</span>
+            </div>
+            <div class="drag-indicator" aria-hidden="true"></div>
+        </div>
+        <div id="terminalLogContainer" class="terminal-log-container">
+            <p class="empty-text">Waiting for operations…</p>
+        </div>
+    </div>
+
+</div><!-- /.app-container -->
+
+<script>
+    /*
+     * Vicious Aether — Native Engine & Local Vault v1.0.0
+     * Copyright (c) 2026 Vicious Series Logic Suite
+     * MIT License — see LICENSE.txt
+     *
+     * Architecture:
+     *   ProjectRepository  — local cache only (localStorage)
+     *   atomicSync         — delta save to local vault
+     *   hardwareBridge     — Expo FS shim; swap body for FileSystem.writeAsStringAsync
+     *
+     * Shared suite namespace: ViciousSuite_
+     * Compatible with: Vicious Script v1.0.0 · Vicious Spark v1.0.0
+     */
+
+    'use strict';
+
+    /* ── DOM refs ─────────────────────────────────────────────── */
+    const statusText        = document.getElementById('statusText');
+    const statusDot         = document.getElementById('statusDot');
+    const syncChip          = document.getElementById('syncChip');
+    const benchmarkInfo     = document.getElementById('benchmarkInfo');
+    const floatingTerminal  = document.getElementById('floatingTerminal');
+    const terminalLog       = document.getElementById('terminalLogContainer');
+    const clockDisplay      = document.getElementById('clockDisplay');
+    const vaultInspector    = document.getElementById('vaultInspector');
+    const contentPreview    = document.getElementById('contentPreview');
+
+    const loadBtn           = document.getElementById('loadBtn');
+    const saveLocalBtn      = document.getElementById('saveLocalBtn');
+    const exportBtn         = document.getElementById('exportBtn');
+    const syncBtn           = document.getElementById('syncBtn');
+
+    /* ── Constants ────────────────────────────────────────────── */
+    const SUITE_PREFIX      = 'ViciousSuite_';
+    const APP_KEY           = `${SUITE_PREFIX}Aether`;
+    const VERSION           = '1.0.0';
+    const MAX_LOG_ENTRIES   = 500;
+
+    /* ── State ────────────────────────────────────────────────── */
+    let logs             = [];
+    let terminalPosition = { x: 0, y: 0 };
+    let isOperating      = false;
+
+    /* ── Clock ────────────────────────────────────────────────── */
+    function updateClock() {
+        clockDisplay.textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    /* ── Status ───────────────────────────────────────────────── */
+    function setStatus(msg, state = 'idle') {
+        statusText.textContent = msg;
+        statusDot.className = 'dot' + (state !== 'idle' ? ' ' + state : '');
+    }
+
+    function setSyncChip(label, type = 'idle') {
+        syncChip.textContent = `● ${label}`;
+        syncChip.className = `sync-chip chip-${type}`;
+    }
+
+    /* ── Storage helpers ──────────────────────────────────────── */
+    function safeStorageSet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+        catch (e) { aetherLog(`Storage write failed: ${e.message}`, 'error'); return false; }
+    }
+
+    function safeStorageGet(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+    }
+
+    /* ── Config accessors ─────────────────────────────────────── */
+    function getConfig() {
+        return {
+            projectId:      document.getElementById('projectId').value.trim()    || 'vicious-aether-default',
+            projectName:    document.getElementById('projectName').value.trim()  || 'Vicious Aether Project',
+            projectVersion: document.getElementById('projectVersion').value.trim() || '1.0.0',
+            exportFilename: document.getElementById('exportFilename').value.trim() || 'vicious_aether_export.js',
+            content:        contentPreview.innerText.trim(),
+        };
+    }
+
+    function saveConfig() {
+        const cfg = getConfig();
+        safeStorageSet(APP_KEY, {
+            version:   VERSION,
+            config:    cfg,
+            logs:      logs.slice(-100),
+            termPos:   terminalPosition,
+            benchmark: benchmarkInfo.textContent,
+            savedAt:   Date.now(),
+        });
+    }
+
+    function loadConfig() {
+        const data = safeStorageGet(APP_KEY);
+        if (!data) { setStatus('No saved config found', 'warn'); return; }
+        const c = data.config || {};
+        if (c.projectId)      document.getElementById('projectId').value      = c.projectId;
+        if (c.projectName)    document.getElementById('projectName').value    = c.projectName;
+        if (c.projectVersion) document.getElementById('projectVersion').value = c.projectVersion;
+        if (c.exportFilename) document.getElementById('exportFilename').value = c.exportFilename;
+        if (c.content)        contentPreview.innerText = c.content;
+        logs = Array.isArray(data.logs) ? data.logs : [];
+        renderLogs(logs);
+        terminalPosition = data.termPos || { x: 0, y: 0 };
+        floatingTerminal.style.transform = `translate(${terminalPosition.x}px, ${terminalPosition.y}px)`;
+        benchmarkInfo.textContent = data.benchmark || '';
+        setStatus('Config loaded from localStorage');
+        aetherLog(`Config loaded (saved ${new Date(data.savedAt).toLocaleTimeString()})`);
+    }
+
+    /* ── Terminal log ─────────────────────────────────────────── */
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderLogs(arr) {
+        terminalLog.innerHTML = '';
+        if (!arr.length) {
+            terminalLog.innerHTML = '<p class="empty-text">Waiting for operations…</p>';
+            return;
+        }
+        const frag = document.createDocumentFragment();
+        arr.forEach(({ msg, level }) => {
+            const p = document.createElement('p');
+            p.className = 'log-line';
+            const safe = escapeHtml(msg);
+            if (level === 'error') {
+                p.innerHTML = `<span style="color:var(--status-red)">✗ ${safe}</span>`;
+            } else if (level === 'warn') {
+                p.innerHTML = `<span style="color:var(--status-amber)">⚠ ${safe}</span>`;
+            } else if (level === 'success') {
+                p.innerHTML = `<span style="color:var(--status-green)">✓ ${safe}</span>`;
+            } else if (level === 'sync') {
+                p.innerHTML = `<span style="color:var(--aether-core)">⟳ ${safe}</span>`;
+            } else {
+                p.innerHTML = `<span class="prompt">$ </span>${safe}`;
+            }
+            frag.appendChild(p);
+        });
+        terminalLog.appendChild(frag);
+        terminalLog.scrollTop = terminalLog.scrollHeight;
+    }
+
+    function aetherLog(msg, level = 'info') {
+        if (logs.length >= MAX_LOG_ENTRIES) logs.shift();
+        const ts = new Date().toLocaleTimeString('en-US', { hour12: false });
+        logs.push({ msg: `[${ts}] ${msg}`, level });
+        renderLogs(logs);
+    }
+
+    function clearLogs() {
+        logs = [];
+        renderLogs([]);
+        setStatus('Logs cleared', 'warn');
+        saveConfig();
+    }
+
+    /* ── Vault Inspector ──────────────────────────────────────── */
+    function escapeVal(val) {
+        return escapeHtml(String(val));
+    }
+
+    function renderVaultNode(data, label = 'root', depth = 0) {
+        if (depth > 20) return '<div class="vault-node"><span class="vault-node-value">[max depth]</span></div>';
+        const isArr = Array.isArray(data);
+        const isObj = typeof data === 'object' && data !== null;
+        let html = '<div class="vault-node">';
+        if (isObj) {
+            const entries = Object.entries(data);
+            const hasKids = entries.length > 0;
+            const open = isArr ? '[' : '{';
+            const close = isArr ? ']' : '}';
+            html += `<span class="vault-node-label">
+                        <span class="vault-node-toggle">${hasKids ? '▶' : '•'}</span>
+                        <span class="vault-node-key">${escapeVal(label)}:</span>&nbsp;
+                        <span class="vault-node-value">${open}${hasKids ? '…' : ''}${close}</span>
+                     </span>`;
+            if (hasKids) {
+                html += '<div class="vault-node-children" style="display:none">';
+                for (const [k, v] of entries) html += renderVaultNode(v, k, depth + 1);
+                html += '</div>';
+            }
+        } else {
+            const type = typeof data;
+            let colorStyle = '';
+            if (type === 'number')  colorStyle = 'color:#b5cea8';
+            if (type === 'boolean') colorStyle = 'color:#569cd6';
+            if (data === null)      colorStyle = 'color:#569cd6';
+            html += `<span class="vault-node-label">
+                        <span class="vault-node-toggle">•</span>
+                        <span class="vault-node-key">${escapeVal(label)}:</span>&nbsp;
+                        <span class="vault-node-value" style="-webkit-user-select:text;user-select:text;${colorStyle}">${escapeVal(String(data))}</span>
+                     </span>`;
+        }
+        html += '</div>';
+        return html;
+    }
+
+    function showInVault(data) {
+        if (typeof data === 'string') {
+            vaultInspector.innerHTML = `<span class="vault-node-value" style="-webkit-user-select:text;user-select:text;display:block;padding:0.5rem 0">${escapeHtml(data)}</span>`;
+        } else {
+            vaultInspector.innerHTML = renderVaultNode(data);
+            vaultInspector.querySelectorAll('.vault-node-label').forEach(label => {
+                const toggle = label.querySelector('.vault-node-toggle');
+                const kids   = label.nextElementSibling;
+                if (toggle && kids?.classList.contains('vault-node-children')) {
+                    label.style.cursor = 'pointer';
+                    label.onclick = () => {
+                        const open = kids.style.display !== 'none';
+                        kids.style.display = open ? 'none' : 'block';
+                        toggle.textContent = open ? '▶' : '▼';
+                    };
+                }
+            });
+        }
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       PROJECT REPOSITORY
+       Local cache only — everything lives in localStorage
+    ══════════════════════════════════════════════════════════ */
+    const ProjectRepository = {
+
+        _cacheKey(projectId) {
+            return `${APP_KEY}_${projectId}`;
+        },
+
+        /** Load project from local vault */
+        async getProjectContent(cfg) {
+            setStatus('Loading project…', 'syncing');
+            setSyncChip('LOADING', 'syncing');
+            aetherLog(`Loading project: ${cfg.projectId}`, 'sync');
+
+            await delay(200);
+            const cached = safeStorageGet(this._cacheKey(cfg.projectId));
+            if (cached?.content) {
+                setStatus('Loaded from local vault');
+                setSyncChip('CACHED', 'success');
+                aetherLog(`Vault hit — project ${cfg.projectId}`, 'success');
+                contentPreview.innerText = cached.content;
+                showInVault(cached);
+                benchmarkInfo.textContent = '● Local';
+                return cached.content;
+            }
+
+            setStatus('No saved project — using defaults', 'warn');
+            setSyncChip('NO DATA', 'idle');
+            aetherLog(`No local vault entry for ${cfg.projectId}`, 'warn');
+            showInVault({ status: 'no_data', projectId: cfg.projectId });
+            return contentPreview.innerText;
+        },
+
+        /** Save locally */
+        async saveLocal(cfg) {
+            setStatus('Saving locally…', 'warn');
+            setSyncChip('SAVING', 'saving');
+            aetherLog(`Saving project ${cfg.projectId} to localStorage`, 'sync');
+            await delay(200);
+            const payload = {
+                projectId:   cfg.projectId,
+                projectName: cfg.projectName,
+                version:     cfg.projectVersion,
+                content:     cfg.content,
+                savedAt:     new Date().toISOString(),
+            };
+            const ok = safeStorageSet(this._cacheKey(cfg.projectId), payload);
+            if (ok) {
+                setStatus('Saved to local vault');
+                setSyncChip('SAVED', 'success');
+                aetherLog(`Local save complete`, 'success');
+                showInVault(payload);
+            } else {
+                setStatus('Local save failed', 'error');
+                setSyncChip('ERROR', 'error');
+            }
+            benchmarkInfo.textContent = ok ? '● Local' : '✕ Failed';
+        },
+
+        /** atomicSync — delta save to local vault (no network involved) */
+        async atomicSync(cfg) {
+            setStatus('Syncing to local vault…', 'syncing');
+            setSyncChip('SYNCING', 'syncing');
+            aetherLog(`atomicSync → local vault, project ${cfg.projectId}`, 'sync');
+            const t0 = performance.now();
+            try {
+                const payload = {
+                    projectId:   cfg.projectId,
+                    projectName: cfg.projectName,
+                    version:     cfg.projectVersion,
+                    content:     cfg.content,
+                    suite:       'ViciousAether',
+                    syncedAt:    new Date().toISOString(),
+                };
+                const ok = safeStorageSet(this._cacheKey(cfg.projectId), payload);
+                if (!ok) throw new Error('localStorage write failed');
+                const ms = (performance.now() - t0).toFixed(1);
+                showInVault(payload);
+                setStatus('Local vault sync complete');
+                setSyncChip('SYNCED', 'success');
+                benchmarkInfo.textContent = `⚡ ${ms} ms`;
+                aetherLog(`atomicSync complete in ${ms}ms`, 'success');
+                saveConfig();
+                return { success: true, data: payload };
+            } catch (err) {
+                const ms = (performance.now() - t0).toFixed(1);
+                setStatus('Sync failed', 'error');
+                setSyncChip('ERROR', 'error');
+                benchmarkInfo.textContent = `✕ ${ms} ms`;
+                aetherLog(`atomicSync failed (${ms}ms): ${err.message}`, 'error');
+                showInVault({ error: err.message, projectId: cfg.projectId });
+                return { success: false, error: err.message };
+            }
+        },
+    };
+
+    /* ══════════════════════════════════════════════════════════
+       HARDWARE BRIDGE
+       Expo FileSystem shim — swap body for native FS in React Native
+    ══════════════════════════════════════════════════════════ */
+    const hardwareBridge = {
+        /**
+         * Export project logic to native file system.
+         * In Expo/RN, replace the body with:
+         *   await FileSystem.writeAsStringAsync(
+         *     FileSystem.documentDirectory + fileName, content,
+         *     { encoding: FileSystem.EncodingType.UTF8 }
+         *   );
+         */
+        async exportLogic(fileName, content) {
+            setStatus('Exporting via hardware bridge…', 'syncing');
+            setSyncChip('EXPORTING', 'syncing');
+            aetherLog(`hardwareBridge → export: ${fileName} (${content.length} chars)`, 'sync');
+            const t0 = performance.now();
+
+            // Browser shim: trigger a download
+            try {
+                const blob = new Blob([content], { type: 'text/javascript' });
+                const url  = URL.createObjectURL(blob);
+                const a    = document.createElement('a');
+                a.href     = url;
+                a.download = fileName;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+
+                const ms = (performance.now() - t0).toFixed(1);
+                setStatus(`Exported → ${fileName}`);
+                setSyncChip('EXPORTED', 'success');
+                benchmarkInfo.textContent = `⚡ ${ms} ms`;
+                aetherLog(`Export complete in ${ms}ms — ${fileName}`, 'success');
+                showInVault({
+                    exported:  fileName,
+                    chars:     content.length,
+                    exportedAt: new Date().toISOString(),
+                });
+            } catch (err) {
+                setStatus('Export failed', 'error');
+                setSyncChip('ERROR', 'error');
+                aetherLog(`Export error: ${err.message}`, 'error');
+            }
+        },
+    };
+
+    /* ── Utility ──────────────────────────────────────────────── */
+    function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function withLock(fn) {
+        return async (...args) => {
+            if (isOperating) { aetherLog('Operation in progress — please wait', 'warn'); return; }
+            isOperating = true;
+            loadBtn.disabled = saveLocalBtn.disabled = exportBtn.disabled = syncBtn.disabled = true;
+            try { await fn(...args); }
+            finally {
+                isOperating = false;
+                loadBtn.disabled = saveLocalBtn.disabled = exportBtn.disabled = syncBtn.disabled = false;
+            }
+        };
+    }
+
+    /* ── Button handlers ──────────────────────────────────────── */
+    loadBtn.addEventListener('click', withLock(async () => {
+        await ProjectRepository.getProjectContent(getConfig());
+    }));
+
+    saveLocalBtn.addEventListener('click', withLock(async () => {
+        await ProjectRepository.saveLocal(getConfig());
+    }));
+
+    exportBtn.addEventListener('click', withLock(async () => {
+        const cfg = getConfig();
+        await hardwareBridge.exportLogic(cfg.exportFilename, cfg.content);
+    }));
+
+    syncBtn.addEventListener('click', withLock(async () => {
+        const cfg = getConfig();
+        await ProjectRepository.atomicSync(cfg);
+    }));
+
+    document.getElementById('clearLogsBtn').addEventListener('click', clearLogs);
+
+    document.getElementById('resetVaultBtn').addEventListener('click', () => {
+        vaultInspector.innerHTML = '<p class="empty-text">⬡ Vault inspector cleared.</p>';
+        benchmarkInfo.textContent = '';
+        setStatus('Vault inspector reset', 'warn');
+    });
+
+    document.getElementById('saveConfigBtn').addEventListener('click', () => {
+        saveConfig();
+        setStatus('Config saved');
+        aetherLog('Config saved to localStorage', 'success');
+    });
+
+    document.getElementById('loadConfigBtn').addEventListener('click', () => {
+        loadConfig();
+    });
+
+    /* ── Terminal drag ────────────────────────────────────────── */
+    let isDragging = false, startX, startY;
+
+    floatingTerminal.addEventListener('mousedown', e => {
+        if (e.target.closest('.drag-handle')) {
+            isDragging = true;
+            startX = e.clientX - terminalPosition.x;
+            startY = e.clientY - terminalPosition.y;
+            floatingTerminal.style.cursor = 'grabbing';
+            e.preventDefault();
+        }
+    });
+    document.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        terminalPosition.x = e.clientX - startX;
+        terminalPosition.y = e.clientY - startY;
+        floatingTerminal.style.transform = `translate(${terminalPosition.x}px, ${terminalPosition.y}px)`;
+    });
+    document.addEventListener('mouseup', () => {
+        if (isDragging) {
+            isDragging = false;
+            floatingTerminal.style.cursor = 'grab';
+            saveConfig();
+        }
+    });
+
+    /* ── Keyboard shortcuts ───────────────────────────────────── */
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === 's') {
+            e.preventDefault();
+            withLock(() => ProjectRepository.saveLocal(getConfig()))();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'S') {
+            e.preventDefault();
+            withLock(() => ProjectRepository.atomicSync(getConfig()))();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+            e.preventDefault();
+            const cfg = getConfig();
+            withLock(() => hardwareBridge.exportLogic(cfg.exportFilename, cfg.content))();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'l') {
+            e.preventDefault();
+            clearLogs();
+        }
+    });
+
+    document.body.addEventListener('dblclick', e => e.preventDefault());
+
+    /* ── Init ─────────────────────────────────────────────────── */
+    window.addEventListener('load', () => {
+        loadConfig();
+        if (!logs.length) {
+            aetherLog(`Vicious Aether v${VERSION} online. Suite namespace: ${SUITE_PREFIX}`);
+            aetherLog('Ctrl+S = save local · Ctrl+Shift+S = sync vault · Ctrl+E = export');
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        saveConfig();
+    });
+
+</script>
+</body>
+</html>

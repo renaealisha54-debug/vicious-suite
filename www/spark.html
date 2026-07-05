@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vicious Spark</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0b0b12; color:#eee; margin:0; padding:1.5rem; }
+  h1 { color:#ff4d6d; font-size:1.3rem; margin-bottom:.25rem; }
+  .sub { color:#999; font-size:.85rem; margin-top:0; }
+  textarea { width:100%; min-height:100px; background:#1a1a22; color:#eee; border:1px solid #333; border-radius:8px; padding:.75rem; box-sizing:border-box; }
+  input[type=password], input[type=text] { width:100%; background:#1a1a22; color:#eee; border:1px solid #333; border-radius:8px; padding:.6rem; box-sizing:border-box; }
+  button { margin-top:.75rem; background:#ff4d6d; color:#fff; border:none; border-radius:8px; padding:.6rem 1.2rem; font-size:1rem; cursor:pointer; }
+  button.secondary { background:#333; color:#eee; }
+  #out { margin-top:1rem; padding:.75rem; background:#1a1a22; border-radius:8px; white-space:pre-wrap; min-height:60px; }
+  details { margin-bottom:1rem; background:#151519; border-radius:8px; padding:.5rem .75rem; }
+  summary { cursor:pointer; color:#ff4d6d; font-weight:600; }
+  .status { font-size:.8rem; margin-top:.4rem; }
+  .status.ok { color:#4dff8f; }
+  .status.warn { color:#ffb84d; }
+  .series-nav { display:flex; gap:.5rem; margin-bottom:1rem; }
+  .series-pill { padding:.3rem .8rem; border-radius:999px; border:1px solid #333; background:#1a1a22; color:#999; font-size:.8rem; cursor:pointer; text-decoration:none; }
+  .series-pill.active { background:#ff4d6d; color:#fff; border-color:#ff4d6d; }
+</style>
+</head>
+<body>
+  <div class="series-nav">
+    <a class="series-pill" href="#" onclick="parent.postMessage({switchTab:'aether'}, '*'); return false;">Æther</a>
+    <span class="series-pill active">Spark</span>
+    <a class="series-pill" href="#" onclick="parent.postMessage({switchTab:'script'}, '*'); return false;">Script</a>
+  </div>
+  <h1>VICIOUS SPARK</h1>
+  <p class="sub">Component generator — powered by Groq</p>
+
+  <details id="settingsPanel">
+    <summary>⚙ Settings — Groq API Key</summary>
+    <div style="margin-top:.6rem;">
+      <input type="password" id="apiKeyInput" placeholder="gsk_...">
+      <button id="saveKeyBtn">Save Key</button>
+      <button class="secondary" id="clearKeyBtn">Clear</button>
+      <div id="keyStatus" class="status"></div>
+    </div>
+  </details>
+
+  <textarea id="desc" placeholder="e.g. a pricing card with a highlighted 'Pro' tier"></textarea>
+  <button id="genBtn">Generate</button>
+  <div id="out">Output will appear here.</div>
+
+  <script>
+    const STORAGE_KEY = "vicious_spark_groq_key";
+
+    function getStoredKey() {
+      return localStorage.getItem(STORAGE_KEY) || "";
+    }
+
+    function setKeyStatus() {
+      const el = document.getElementById('keyStatus');
+      const key = getStoredKey();
+      if (key) {
+        el.textContent = "Key saved (" + key.slice(0, 6) + "…" + key.slice(-4) + ")";
+        el.className = "status ok";
+      } else {
+        el.textContent = "No key saved yet — generation will not work until you add one.";
+        el.className = "status warn";
+      }
+    }
+
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) return;
+      localStorage.setItem(STORAGE_KEY, val);
+      document.getElementById('apiKeyInput').value = "";
+      setKeyStatus();
+      document.getElementById('settingsPanel').removeAttribute('open');
+    });
+
+    document.getElementById('clearKeyBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      setKeyStatus();
+    });
+
+    setKeyStatus();
+    if (!getStoredKey()) {
+      document.getElementById('settingsPanel').setAttribute('open', '');
+    }
+
+    document.getElementById('genBtn').addEventListener('click', async () => {
+      const description = document.getElementById('desc').value.trim();
+      const out = document.getElementById('out');
+      const apiKey = getStoredKey();
+
+      if (!apiKey) {
+        out.textContent = "Add your Groq API key in Settings above first.";
+        document.getElementById('settingsPanel').setAttribute('open', '');
+        return;
+      }
+      if (!description) { out.textContent = "Enter a description first."; return; }
+      out.textContent = "Generating…";
+
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [{
+              role: "user",
+              content: `Generate HTML and CSS (respond with JSON containing only "html" and "css" fields) for: ${description}`
+            }],
+            response_format: { type: "json_object" },
+          }),
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          out.textContent = `Groq API error (${res.status}): ${errText.slice(0, 300)}`;
+          return;
+        }
+
+        const data = await res.json();
+        const text = data.choices?.[0]?.message?.content ?? "No response";
+        out.textContent = text;
+      } catch (err) {
+        out.textContent = "Network error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

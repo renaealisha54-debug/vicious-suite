@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vicious Series</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#0a0a0f; overflow:hidden; }
+  #tabbar {
+    display:flex;
+    background:#111;
+    border-bottom:1px solid #222;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .tab {
+    flex:1;
+    text-align:center;
+    padding:.9rem 0;
+    color:#888;
+    font-family: system-ui, sans-serif;
+    font-weight:600;
+    font-size:.95rem;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  .tab.active { color:#fff; border-bottom-color:#ff4d6d; }
+  #frames { position:relative; height:calc(100% - 52px); }
+  iframe {
+    position:absolute; top:0; left:0;
+    width:100%; height:100%;
+    border:none;
+    display:none;
+  }
+  iframe.active { display:block; }
+</style>
+</head>
+<body>
+  <div id="tabbar">
+    <div class="tab active" data-tab="aether">ÆTHER</div>
+    <div class="tab" data-tab="spark">SPARK</div>
+    <div class="tab" data-tab="script">SCRIPT</div>
+  </div>
+  <div id="frames">
+    <iframe id="frame-aether" class="active" src="aether.html"></iframe>
+    <iframe id="frame-spark" src="spark.html"></iframe>
+    <iframe id="frame-script" src="script.html"></iframe>
+  </div>
+
+  <script>
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === name);
+      });
+      document.querySelectorAll('iframe').forEach(f => {
+        f.classList.toggle('active', f.id === 'frame-' + name);
+      });
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+    });
+
+    // Let each screen's internal nav pills switch tabs too
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.switchTab) {
+        switchTab(event.data.switchTab);
+      }
+    });
+  </script>
+</body>
+</html>
